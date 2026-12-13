@@ -3,7 +3,7 @@ from typing import Dict, Optional, Union
 import os
 
 from scipy.io.wavfile import write as write_wav
-from .api import generate_audio
+from .api import generate_audio, save_as_prompt
 from .generation import SAMPLE_RATE
 
 
@@ -41,7 +41,7 @@ def cli():
         "--output_full",
         default=False,
         type=bool,
-        help="return full generation to be used as a history prompt",
+        help="save a .npz history prompt alongside the audio file",
     )
 
     args = vars(parser.parse_args())
@@ -65,6 +65,10 @@ def cli():
             output_full=output_full,
         )
         output_file_path = os.path.join(output_dir, output_filename)
+        if output_full:
+            full_generation, generated_audio = generated_audio
+            prompt_path = os.path.splitext(output_file_path)[0] + ".npz"
+            save_as_prompt(prompt_path, full_generation)
         write_wav(output_file_path, SAMPLE_RATE, generated_audio)
         print(f"Done! Output audio file is saved at: '{output_file_path}'")
     except Exception as e:
